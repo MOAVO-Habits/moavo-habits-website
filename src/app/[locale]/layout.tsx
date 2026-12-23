@@ -19,6 +19,7 @@ import { openGraphBase } from "@/lib/seo";
 import "../globals.css";
 
 const GA_ID = "G-HSK22G9S6M"; // ★ 추가
+const NAVER_WA_ID = "908b14d641d980"; // Naver Analytics site ID (public)
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -101,6 +102,23 @@ export default async function LocaleLayout({
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', '${GA_ID}');
+          `}
+        </Script>
+
+        {/* Naver Analytics: wcslog.js must be loaded before wcs_do() runs. An
+            onLoad handler can't be passed from a Server Component, so the inline
+            script loads wcslog.js itself and calls wcs_do() once it has loaded. */}
+        <Script id="naver-analytics" strategy="afterInteractive">
+          {`
+            window.wcs_add = window.wcs_add || {};
+            window.wcs_add["wa"] = "${NAVER_WA_ID}";
+            var naverScript = document.createElement("script");
+            naverScript.src = "https://wcs.pstatic.net/wcslog.js";
+            naverScript.async = true;
+            naverScript.onload = function () {
+              if (window.wcs) { window.wcs_do(); }
+            };
+            document.head.appendChild(naverScript);
           `}
         </Script>
       </body>
